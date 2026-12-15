@@ -539,6 +539,12 @@ function viewHomeInstructor(){
   if(past.length){
     html += '<h3 class="sec">지난 수업</h3>' + past.slice(0,5).map(c => classCard(c, {hideInstructor:true})).join("");
   }
+  const mySchools = [...new Set(mine.map(c => c.school))];
+  const sameSchool = sortedClasses(state.data.classes.filter(c =>
+    mySchools.includes(c.school) && c.instructor !== state.user.name && c.assistant !== state.user.name && c.status !== "취소"));
+  if(sameSchool.length){
+    html += '<h3 class="sec">같은 기관 수업</h3>' + sameSchool.map(c => classCard(c)).join("");
+  }
   html += '<h3 class="sec">최근 공지</h3>';
   html += recentNotices.length ? recentNotices.map(noticeCard).join("") : '<div class="card empty">공지가 없어요.</div>';
   return html;
