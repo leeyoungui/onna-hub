@@ -737,12 +737,13 @@ function viewClassDetail(){
 /* ---------- 자료실 ---------- */
 function materialCard(m){
   const isApp = /라이브|웹앱|메이크코드|캔바/.test(m.title);
-  const pureAssistant = !isAdmin() && !myPerm() && !state.data.classes.some(c => c.instructor === state.user.name);
-  if(pureAssistant){
+  const assignedCourse = isAdmin() || state.data.classes.some(c =>
+    c.course === m.course && canReportClass(c));
+  if(!assignedCourse){
     return '<div class="card"><span class="mat-link">' +
       '<span class="mat-ico' + (m.course === COURSES[1] ? " blue" : "") + '">' + (isApp ? "🖥️" : "📊") + '</span>' +
       '<span><span class="mat-title">' + esc(m.title) + '</span>' +
-      '<br><span class="mat-desc">주강사만 열 수 있어요</span></span></span></div>';
+      '<br><span class="mat-desc">이 과정 수업을 배정받은 강사만 열 수 있어요</span></span></span></div>';
   }
   return '<div class="card"><a class="mat-link" href="' + esc(m.link) + '" target="_blank" rel="noopener">' +
     '<span class="mat-ico' + (m.course === COURSES[1] ? " blue" : "") + '">' + (isApp ? "🖥️" : "📊") + '</span>' +
