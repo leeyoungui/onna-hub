@@ -340,7 +340,7 @@ function render(){
   }
   const admin = isAdmin();
   const tabs = admin
-    ? [["home","홈"],["classes","수업 배정"],["materials","자료실"],["notices","공지"],["reports","보고서"],["instructors","강사 관리"]]
+    ? [["home","홈"],["classes","수업 배정"],["materials","자료실"],["notices","공지"],["reports","보고서"],["reportForm","보고서 작성"],["instructors","강사 관리"]]
     : [["home","내 수업"],["materials","자료실"],["notices","공지"],["reportForm","보고서 작성"]];
   const activeTab = state.view === "classDetail" ? "home" : state.view;
   let body = "";
@@ -791,7 +791,8 @@ function viewReports(){
     .filter(r => state.reportFilter === "전체" || r.status === state.reportFilter)
     .slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
   const missing = missingReportClasses(state.data.classes);
-  let html = '<h2 class="page">강의 결과보고서</h2><p class="page-sub">강사가 제출한 보고서를 확인하세요.</p>';
+  let html = '<h2 class="page">강의 결과보고서</h2><p class="page-sub">강사가 제출한 보고서를 확인하세요.</p>' +
+    '<button class="btn block orange" onclick="setView(\'reportForm\')">내 보고서 작성하기</button>';
   if(missing.length){
     html += '<div class="warn-box">📝 보고서 미제출 수업 ' + missing.length + '개: ' +
       missing.map(c => esc(c.school) + ' ' + esc(c.gradeClass) + '(' + esc(c.instructor) + ')').join(", ") + '</div>';
