@@ -142,6 +142,8 @@
   .checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:0 0 auto}
   .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .photo-item{position:relative}
+  .photo-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:none;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;cursor:pointer}
   .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
   .filter-row button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--muted)}
   .filter-row button.active{background:var(--green);border-color:var(--green);color:#fff}
@@ -237,6 +239,7 @@ const state = {
   reportFilter: "전체",
   editingClassId: null,
   draftPhotos: [],       // 보고서 작성 중 첨부 사진 [{name, data}]
+  removedPhotoUrls: [],  // 수정 중 삭제한 기존 사진 URL
   busy: false
 };
 
@@ -326,7 +329,7 @@ async function mutate(action, payload, demoFn, successMsg){
 function setView(view, param){
   state.view = view;
   if(view === "classDetail") state.detailClassId = param;
-  if(view === "reportForm"){ state.reportClassId = param || null; state.draftPhotos = []; }
+  if(view === "reportForm"){ state.reportClassId = param || null; state.draftPhotos = []; state.removedPhotoUrls = []; }
   if(view !== "classes") state.editingClassId = null;
   render();
   window.scrollTo(0,0);
@@ -701,7 +704,7 @@ function viewClassDetail(){
   html += '<h3 class="sec">수업 전 체크리스트</h3><div class="card"><ul class="checklist">' +
     CHECKLIST.map(item => '<li><input type="checkbox"><span>' + esc(item) + '</span></li>').join("") +
   '</ul></div>';
-  if(!isAdmin() && (c.instructor === state.user.name || c.assistant === state.user.name)){
+  if(c.instructor === state.user.name || c.assistant === state.user.name){
     html += '<button class="btn block orange" onclick="setView(\'reportForm\',\'' + esc(c.id) + '\')">' +
       (rep ? "결과보고서 이어 쓰기 / 수정" : "결과보고서 작성하기") + '</button>';
   }
@@ -836,7 +839,7 @@ function setReportStatus(id, status){
 /* ---------- 보고서 작성 (강사) ---------- */
 function viewReportForm(){
   const mine = sortedClasses(state.data.classes.filter(c =>
-    (isAdmin() || c.instructor === state.user.name || c.assistant === state.user.name) && c.status !== "취소"));
+    (c.instructor === state.user.name || c.assistant === state.user.name) && c.status !== "취소"));
   const selectedId = state.reportClassId || (missingReportClasses(mine)[0] || mine[0] || {}).id;
   const existing = selectedId ? reportForClass(selectedId) : null;
   const r = existing || {actualCount:"", content:"", reaction:"", notes:"", status:""};
@@ -847,7 +850,7 @@ function viewReportForm(){
       mine.map(c => {
         const rep = reportForClass(c.id);
         return '<option value="' + esc(c.id) + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + '>' +
-          fmtDate(c.date) + ' ' + esc(c.school) + ' ' + esc(c.gradeClass) + ' (' + esc(c.course) + ')' +
+          fmtDate(c.date) + ' ' + esc(c.school) + ' ' + esc(c.gradeClass) + ' · 담당 ' + esc(c.instructor || "미정") + ' (' + esc(c.course) + ')' +
           (rep ? " · " + rep.status : " · 미제출") + '</option>';
       }).join("") +
     '</select></div>' +
@@ -856,9 +859,8 @@ function viewReportForm(){
     '<div class="field"><label>수업 사진 첨부 (여러 장 가능)</label>' +
       '<input type="file" id="rf-photos" accept="image/*" multiple onchange="handlePhotos(this)">' +
       '<div class="hint">사진은 대표님 드라이브 폴더에 저장돼요. 얼굴이 크게 나온 사진은 학교 동의 범위를 확인해 주세요.</div>' +
-      '<div class="photo-grid" id="rf-preview">' +
-        state.draftPhotos.map(p => '<img src="' + p.data + '" alt="첨부 사진">').join("") +
-      '</div></div>' +
+      existingPhotoHtml(existing) +
+      '<div class="photo-grid" id="rf-preview">' + draftPhotoHtml() + '</div></div>' +
     '<div class="field"><label>진행 내용</label><textarea id="rf-content" placeholder="차시별로 무엇을 했는지 적어 주세요">' + esc(r.content) + '</textarea></div>' +
     '<div class="field"><label>학생 반응</label><textarea id="rf-reaction" placeholder="학생들 반응, 인상 깊었던 순간">' + esc(r.reaction) + '</textarea></div>' +
     '<div class="field"><label>특이사항</label><textarea id="rf-notes" placeholder="기기 문제, 일정 변경, 다음 수업 참고 사항 등">' + esc(r.notes) + '</textarea></div>' +
@@ -869,6 +871,36 @@ function viewReportForm(){
   '</form></div>';
   return html;
 }
+
+function draftPhotoHtml(){
+  return state.draftPhotos.map((p,i) =>
+    '<div class="photo-item"><img src="' + p.data + '" alt="첨부 사진">' +
+    '<button type="button" class="photo-del" onclick="removeDraftPhoto(' + i + ')" aria-label="사진 삭제">×</button></div>'
+  ).join("");
+}
+function removeDraftPhoto(i){
+  state.draftPhotos.splice(i,1);
+  const prev = $("#rf-preview");
+  if(prev) prev.innerHTML = draftPhotoHtml();
+}
+function existingPhotoHtml(existing){
+  if(!existing || !existing.photoUrl) return "";
+  const urls = String(existing.photoUrl).split(/[\n,]/).map(x => x.trim()).filter(x => x && !state.removedPhotoUrls.includes(x));
+  if(!urls.length) return "";
+  return '<div id="rf-existing"><div class="hint" style="margin-top:8px">저장된 사진 ' + urls.length + '장 (×를 누르면 삭제돼요)</div>' +
+    '<div class="photo-grid">' + urls.map(u => {
+      const id = (u.match(/\/d\/([^/]+)/) || [])[1];
+      const src = id ? "https://drive.google.com/thumbnail?id=" + id + "&sz=w400" : u;
+      return '<div class="photo-item"><img src="' + esc(src) + '" alt="저장된 사진">' +
+        '<button type="button" class="photo-del" onclick="removeExistingPhoto(\'' + esc(u) + '\')" aria-label="사진 삭제">×</button></div>';
+    }).join("") + '</div></div>';
+}
+function removeExistingPhoto(url){
+  state.removedPhotoUrls.push(url);
+  const box = $("#rf-existing");
+  const sel = $("#rf-class");
+  if(box && sel) box.outerHTML = existingPhotoHtml(reportForClass(sel.value)) || '<div id="rf-existing"></div>';
+}
 function handlePhotos(input){
   const files = Array.from(input.files || []);
   files.forEach(file => {
@@ -876,7 +908,7 @@ function handlePhotos(input){
     reader.onload = () => {
       state.draftPhotos.push({name: file.name, data: reader.result});
       const prev = $("#rf-preview");
-      if(prev) prev.innerHTML = state.draftPhotos.map(p => '<img src="' + p.data + '" alt="첨부 사진">').join("");
+      if(prev) prev.innerHTML = draftPhotoHtml();
     };
     reader.readAsDataURL(file);
   });
@@ -892,7 +924,7 @@ function submitReport(status){
     content: $("#rf-content").value.trim(),
     reaction: $("#rf-reaction").value.trim(),
     notes: $("#rf-notes").value.trim(),
-    photoUrl: existing ? (existing.photoUrl || "") : "",
+    photoUrl: existing ? String(existing.photoUrl || "").split(/[\n,]/).map(x => x.trim()).filter(x => x && !state.removedPhotoUrls.includes(x)).join("\n") : "",
     status: status,
     date: todayStr()
   };
