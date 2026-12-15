@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>온나 강사 허브 | 온나에듀랩</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    /* 온나에듀랩 브랜드컬러 (onnaedulab.com 기준) */
+    --brand:#3D5E9D; --brand-dark:#2F4A7D; --brand-soft:#E8EEF7;
+    --accent:#4AB669; --accent-dark:#37985A; --accent-soft:#E6F5EC;
+    --bg:#F4F7FC; --card:#FFFFFF; --ink:#1E2A3A; --muted:#64748C;
+    --green:var(--brand); --green-dark:var(--brand-dark); --green-soft:var(--brand-soft);
+    --orange:#FF8A3D; --orange-soft:#FFF0E2;
+    --blue:var(--accent-dark); --blue-soft:var(--accent-soft);
+    --red:#E05252; --red-soft:#FDECEC;
+    --line:#DCE5F0; --shadow:0 2px 10px rgba(61,94,157,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+  }
+  a{color:var(--green-dark)}
+  button{font-family:inherit; cursor:pointer}
+  input,select,textarea{font-family:inherit; font-size:16px}
+
+  /* ---------- 상단 바 ---------- */
+  header.top{
+    position:sticky; top:0; z-index:20; background:var(--brand);
+    box-shadow:0 2px 10px rgba(61,94,157,.25);
+  }
+  .top-inner{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;color:#fff}
+  .logo img{height:36px;width:auto;background:#fff;border-radius:8px;padding:3px 6px}
+  .logo .logo-text{line-height:1.15}
+  .logo .dot{color:var(--accent)}
+  .logo small{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.14em}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .user-chip{font-size:13px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;
+    padding:5px 11px;border-radius:999px;white-space:nowrap}
+  .btn-logout{border:1px solid rgba(255,255,255,.45);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#fff}
+  .demo-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+
+  nav.tabs{max-width:960px;margin:0 auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    border:none;background:none;padding:10px 13px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75);
+    border-bottom:3px solid transparent;white-space:nowrap;
+  }
+  nav.tabs button.active{color:#fff;border-bottom-color:var(--accent)}
+
+  main{max-width:960px;margin:0 auto;padding:18px 16px 90px}
+  h2.page{font-size:21px;margin:2px 0 4px;letter-spacing:-.02em}
+  p.page-sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+  h3.sec{font-size:16px;margin:22px 0 10px}
+
+  /* ---------- 카드/공통 ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+  .grid-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+  @media(min-width:640px){.grid-stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .stat .num{font-size:27px;font-weight:800;letter-spacing:-.02em}
+  .stat .lbl{font-size:13px;color:var(--muted);font-weight:600}
+  .stat.warn .num{color:var(--red)}
+  .stat.good .num{color:var(--accent-dark)}
+
+  .badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;vertical-align:middle}
+  .badge.course1{background:var(--green-soft);color:var(--green-dark)}
+  .badge.course2{background:var(--blue-soft);color:var(--blue)}
+  .badge.unassigned{background:var(--red-soft);color:var(--red)}
+  .badge.assigned{background:var(--accent-soft);color:var(--accent-dark)}
+  .badge.must{background:var(--orange);color:#fff}
+  .badge.st-draft{background:#F3EDE2;color:#8A7A5C}
+  .badge.st-submitted{background:var(--orange-soft);color:#C25E14}
+  .badge.st-confirmed{background:var(--accent-soft);color:var(--accent-dark)}
+  .badge.today{background:var(--orange);color:#fff}
+
+  .class-card{cursor:pointer}
+  .class-card:active{transform:scale(.995)}
+  .class-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .class-title{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .class-meta{color:var(--muted);font-size:14px;margin-top:4px}
+  .class-meta b{color:var(--ink)}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .muted{color:var(--muted);font-size:14px}
+  .empty{text-align:center;color:var(--muted);padding:34px 12px;font-size:15px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;
+    padding:12px 18px;font-size:15px;font-weight:700;background:var(--green);color:#fff}
+  .btn:active{background:var(--green-dark)}
+  .btn.sub{background:#fff;color:var(--green-dark);border:1.5px solid var(--green)}
+  .btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}
+  .btn.orange{background:var(--accent)}
+  .btn.orange:active{background:var(--accent-dark)}
+  .btn.small{padding:8px 13px;font-size:14px;border-radius:10px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn-row .btn{flex:1}
+
+  /* ---------- 폼 ---------- */
+  form .field{margin-bottom:13px}
+  form label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  form input[type=text],form input[type=number],form input[type=date],form input[type=time],
+  form input[type=password],form input[type=tel],form select,form textarea{
+    width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
+  }
+  form textarea{min-height:92px;resize:vertical}
+  form input:focus,form select:focus,form textarea:focus{outline:none;border-color:var(--green)}
+  .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check-line{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+  .check-line input{width:19px;height:19px;accent-color:var(--green)}
+  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  .warn-box{background:var(--red-soft);border:1px solid #F3C6C6;color:#9C3434;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+
+  /* ---------- 로그인 ---------- */
+  .login-wrap{max-width:420px;margin:8vh auto 0;padding:0 16px}
+  .login-hero{text-align:center;margin-bottom:22px}
+  .login-hero .big{font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .login-hero .big .dot{color:var(--accent)}
+  .login-logo{height:72px;width:auto;max-width:80%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .login-hero .brand-sub{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.22em;margin-top:4px}
+  .login-hero p{color:var(--muted);margin:6px 0 0;font-size:15px}
+
+  /* ---------- 목록/자료/공지 ---------- */
+  .mat-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+  .mat-ico{flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--green-soft);
+    display:flex;align-items:center;justify-content:center;font-size:20px}
+  .mat-ico.blue{background:var(--blue-soft)}
+  .mat-title{font-weight:700;font-size:16px}
+  .mat-desc{color:var(--muted);font-size:13px}
+  .notice-title{font-weight:800;font-size:16px}
+  .notice-body{white-space:pre-wrap;font-size:15px;margin-top:6px}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .checklist li:last-child{border-bottom:none}
+  .checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--green);flex:0 0 auto}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-row button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--muted)}
+  .filter-row button.active{background:var(--green);border-color:var(--green);color:#fff}
+  select.assign-quick{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:14px;max-width:170px}
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#1E2A3A;color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .loading{text-align:center;color:var(--muted);padding:50px 0;font-size:15px}
+  footer{max-width:960px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">불러오는 중…</div></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   온나 강사 허브 — 설정
+   ★ Apps Script 웹 앱 배포 후 받은 URL을 아래 API_URL에 붙여넣으세요.
+     비워 두면 데모 모드(예시 데이터)로 동작합니다.
+============================================================ */
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycbyDCrv-zHBSJRa-qZJgUGvqREtfCWv9M6EeWXQC50v7JuXMP-LgpnV5fkqSNwAaJU2_OQ/exec"
+};
+const DEMO = !CONFIG.API_URL;
+
+const COURSES = ["AI 캐릭터·굿즈 크리에이터", "마이크로비트 레트로 게임 개발자"];
+const CHECKLIST = [
+  "수업장 인터넷에서 온나 라이브 교실·캔바 접속 확인",
+  "표준 슬라이드 열어보기 (최신 버전인지 자료실 확인)",
+  "학생 기기 충전·브라우저 상태 확인",
+  "교구·재료 수량 확인 (마이크로비트 보드·USB·배터리 / 굿즈 도안)",
+  "담당 선생님께 수업 흐름과 종료 시간 안내",
+  "수업 후 사진 촬영하고 결과보고서 제출"
+];
+
+/* ---------- 데모 모드 예시 데이터 ---------- */
+function demoData(){
+  return {
+    instructors: [
+      {name:"이영의", pin:"1234", role:"대표", courses:"AI 캐릭터·굿즈 크리에이터, 마이크로비트 레트로 게임 개발자", phone:"0502-5554-5281"},
+      {name:"안해옥", pin:"1111", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"강회숙", pin:"2222", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"구효선", pin:"3333", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"최선미", pin:"4444", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"이채리", pin:"5555", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"오은하", pin:"6666", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"박영은", pin:"7777", role:"보조", courses:"공통 보조", phone:""},
+      {name:"박해영", pin:"8888", role:"보조", courses:"공통 보조", phone:""}
+    ],
+    classes: [
+      {id:"c01", school:"밀양여자중학교", gradeClass:"1학년 1반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"구효선", status:"예정", slideLink: "https://docs.google.com/presentation/d/1YTmrmwiQe8if-sT0pDkzBzJaZbfOQ3Ad/edit?usp=drivesdk", accountGuide: "onna01~onna15"},
+      {id:"c02", school:"밀양여자중학교", gradeClass:"1학년 2반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"안해옥", status:"예정", slideLink: "https://docs.google.com/presentation/d/1UKXwtxtySVQdFhXQ6tNjOj1kCvfDD8c2/edit?usp=drivesdk", accountGuide: "onna16~onna30"},
+      {id:"c03", school:"밀양여자중학교", gradeClass:"1학년 3반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"강회숙", status:"예정", slideLink: "https://docs.google.com/presentation/d/1fSwUSVHZmFJpzPoVrOFY_WU9PWw6U3D0/edit?usp=drivesdk", accountGuide: "onna31~onna45"},
+      {id:"c04", school:"밀양여자중학교", gradeClass:"1학년 4반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"이채리", status:"예정", slideLink: "https://docs.google.com/presentation/d/1ZmupLfdQjEj51XSu2qOu1T9YquEcVgUV/edit?usp=drivesdk", accountGuide: "onna46~onna60"},
+      {id:"c05", school:"밀양여자중학교", gradeClass:"1학년 5반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"오은하", status:"예정", slideLink: "https://docs.google.com/presentation/d/1wuL1D4_gr2BDm5T2nO3vgl04o4qJiKj3/edit?usp=drivesdk", accountGuide: "onna61~onna75"},
+      {id:"c06", school:"밀양여자중학교", gradeClass:"1학년 6반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"이영의", status:"예정", slideLink: "https://docs.google.com/presentation/d/1ClIO1c9qppBBXrJiBylkxfJehqHQNI59/edit?usp=drivesdk", accountGuide: "onna76~onna90"},
+      {id:"c07", school:"밀양여자중학교", gradeClass:"1학년 7반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"최선미", status:"예정", slideLink: "https://docs.google.com/presentation/d/1mEG84PzVYdjr-6CPBWF1cACyWxZFZFe2/edit?usp=drivesdk", accountGuide: "onna91~onna105"},
+      {id:"c08", school:"밀양여자중학교", gradeClass:"2학년 1반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"이영의", status:"예정", slideLink: "https://docs.google.com/presentation/d/151EUzAJ9CYbQbcd2bqQsFVYkO_b9tCFU/edit?usp=drivesdk", accountGuide: "onna01~onna15"},
+      {id:"c09", school:"밀양여자중학교", gradeClass:"2학년 2반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"안해옥", status:"예정", slideLink: "https://docs.google.com/presentation/d/1-T_r43dX3gllwxWiI9yFKn-uXFKQrwcC/edit?usp=drivesdk", accountGuide: "onna16~onna30"},
+      {id:"c10", school:"밀양여자중학교", gradeClass:"2학년 3반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"강회숙", status:"예정", slideLink: "https://docs.google.com/presentation/d/1_nSY_4w-EK2c1vzQiAxCz2JctFYjE-CH/edit?usp=drivesdk", accountGuide: "onna31~onna45"},
+      {id:"c11", school:"밀양여자중학교", gradeClass:"2학년 4반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"구효선", status:"예정", slideLink: "https://docs.google.com/presentation/d/1btarvs4nI2-CyfvuHllZWhKD8qxHiyUQ/edit?usp=drivesdk", accountGuide: "onna46~onna60"},
+      {id:"c12", school:"밀양여자중학교", gradeClass:"2학년 5반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"최선미", status:"예정", slideLink: "https://docs.google.com/presentation/d/1iuoztknDJTq3htoksYzner_B6UTuDa2P/edit?usp=drivesdk", accountGuide: "onna61~onna75"},
+      {id:"c13", school:"밀양여자중학교", gradeClass:"2학년 6반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"이채리", status:"예정", slideLink: "https://docs.google.com/presentation/d/1f0TErmLwwLO42HXvNdArWQr53D7HT6FO/edit?usp=drivesdk", accountGuide: "onna76~onna90"},
+      {id:"c14", school:"밀양여자중학교", gradeClass:"2학년 7반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"오은하", status:"예정", slideLink: "https://docs.google.com/presentation/d/1yIEoTLZ4l0yWLkbXcPmT_dVT7ZOMtZXV/edit?usp=drivesdk", accountGuide: "onna91~onna105"}
+    ],
+    notices: [
+      {id:"n1", title:"12/17(목) 밀양여중 1·2학년 수업 배정 확정 안내", body:"12월 17일(목) 밀양여자중학교 1·2학년 수업 배정이 확정됐습니다.\n\n[일시]\n• 1~2교시 08:50~10:30: 1학년 1~7반\n• 3~4교시 10:40~12:20: 2학년 1~7반\n• 과정: 나만의 AI 캐릭터·굿즈 크리에이터 (전 반 동일)\n\n[대기실]\n2관 다목적실 2 (08:20 이전 도착 시 교실 PC 세팅 가능)\n\n[선생님별 배정 (1학년 / 2학년)]\n• 이영의 선생님: 1-6반 / 2-1반\n• 안해옥 선생님: 1-2반 / 2-2반\n• 강회숙 선생님: 1-3반 / 2-3반\n• 구효선 선생님: 1-1반 / 2-4반\n• 최선미 선생님: 1-7반 / 2-5반\n• 이채리 선생님: 1-4반 / 2-6반\n• 오은하 선생님: 1-5반 / 2-7반\n• 공통 보조: 박영은·박해영 선생님 (1~4교시 전체 반 지원)\n\n다른 반 링크와 헷갈리지 않도록 각 반 슬라이드와 온나 라이브 방 링크는 담당 선생님께 개인 톡으로 따로 보내드립니다.", date:"2026-12-15", must:"Y"},
+      {id:"n2", title:"12/16(수) 오후 2시 수업 준비 모임 안내", body:"12/17(목) 밀양여중 수업을 앞두고 최종 준비 및 시연 모임을 가집니다.\n\n• 일시: 12월 16일(수) 오후 2시\n• 장소: 경상남도 빅데이터센터 교육실 (경남연구원 1층 / 창원시 성산구 용지로 248)\n• 주차: 경남연구원 지하주차장 무료 이용 가능\n• 준비물: 수업에 사용하실 개인 노트북(또는 태블릿)\n\n12/17 수업 흐름과 반별 세팅을 한 번 맞춰 보고 가는 자리이니 편하게 와 주세요. 시간 괜찮으신지 확인 부탁드립니다.", date:"2026-12-15", must:""}
+    ],
+    materials: [
+      {id:"m2", course:COURSES[0], title:"온나 라이브 교실 (수업용 웹앱)", link:"https://leeyoungui.github.io/onna-live/", desc:"학생 작품 전시·투표. 반별 방 링크는 수업 안내 확인"},
+      {id:"m3", course:COURSES[0], title:"캔바 학생 접속 안내", link:"https://www.canva.com/ko_kr/abc/", desc:"학생계정은 수업 상세의 계정 안내 확인"},
+      {id:"m5", course:COURSES[1], title:"메이크코드 (블록코딩)", link:"https://makecode.microbit.org/", desc:"학생 코딩 접속 링크"},
+      {id:"m6", course:COURSES[1], title:"온나 라이브 교실 (수업용 웹앱)", link:"https://leeyoungui.github.io/onna-live/", desc:"게임 규칙 카드 공유·교실 대회 기록"}
+    ],
+    reports: []
+  };
+}
+
+/* ---------- 상태 ---------- */
+const state = {
+  user: null,            // {name, role}
+  data: DEMO ? demoData() : {instructors:[], classes:[], notices:[], materials:[], reports:[]},
+  loginUsers: [],        // 로그인 화면 이름 목록
+  view: "home",
+  detailClassId: null,
+  reportClassId: null,
+  reportFilter: "전체",
+  editingClassId: null,
+  draftPhotos: [],       // 보고서 작성 중 첨부 사진 [{name, data}]
+  busy: false
+};
+
+/* ---------- 유틸 ---------- */
+const $ = sel => document.querySelector(sel);
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fmtDate(ds){
+  if(!ds) return "";
+  const p = String(ds).slice(0,10).split("-");
+  if(p.length < 3) return esc(ds);
+  const d = new Date(+p[0], +p[1]-1, +p[2]);
+  const day = ["일","월","화","수","목","금","토"][d.getDay()];
+  return (+p[1]) + "월 " + (+p[2]) + "일(" + day + ")";
+}
+function timeToMin(t){
+  const p = String(t || "0:0").split(":");
+  return (+p[0] || 0) * 60 + (+p[1] || 0);
+}
+function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+let toastTimer = null;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function isAdmin(){ return state.user && state.user.role === "대표"; }
+function classById(id){ return state.data.classes.find(c => String(c.id) === String(id)); }
+function reportForClass(classId){
+  return state.data.reports.find(r => String(r.classId) === String(classId));
+}
+function sortedClasses(list){
+  return list.slice().sort((a,b) =>
+    (String(a.date)+String(a.startTime)).localeCompare(String(b.date)+String(b.startTime)));
+}
+
+/* ---------- API ---------- */
+async function api(action, payload){
+  const res = await fetch(CONFIG.API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},   // CORS preflight 회피
+    body: JSON.stringify(Object.assign({action: action}, payload || {}))
+  });
+  const json = await res.json();
+  if(!json.ok) throw new Error(json.error || "요청에 실패했어요.");
+  return json;
+}
+async function loadData(){
+  const json = await api("getAll");
+  state.data = {
+    instructors: json.instructors || [],
+    classes: json.classes || [],
+    notices: json.notices || [],
+    materials: json.materials || [],
+    reports: json.reports || []
+  };
+}
+/* 변경 작업 공통 처리: 데모면 로컬 반영, 실제면 API 후 재조회 */
+async function mutate(action, payload, demoFn, successMsg){
+  if(state.busy) return;
+  state.busy = true;
+  try{
+    if(DEMO){
+      demoFn();
+    }else{
+      await api(action, payload);
+      await loadData();
+    }
+    toast(successMsg);
+    render();
+  }catch(err){
+    alert("처리 중 문제가 생겼어요.\n" + err.message);
+  }finally{
+    state.busy = false;
+  }
+}
+/* ---------- 화면 전환 ---------- */
+function setView(view, param){
+  state.view = view;
+  if(view === "classDetail") state.detailClassId = param;
+  if(view === "reportForm"){ state.reportClassId = param || null; state.draftPhotos = []; }
+  if(view !== "classes") state.editingClassId = null;
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  const app = $("#app");
+  if(!state.user){
+    app.innerHTML = viewLogin();
+    return;
+  }
+  const admin = isAdmin();
+  const tabs = admin
+    ? [["home","홈"],["classes","수업 배정"],["materials","자료실"],["notices","공지"],["reports","보고서"],["instructors","강사 관리"]]
+    : [["home","내 수업"],["materials","자료실"],["notices","공지"],["reportForm","보고서 작성"]];
+  const activeTab = state.view === "classDetail" ? "home" : state.view;
+  let body = "";
+  switch(state.view){
+    case "home":        body = admin ? viewHomeAdmin() : viewHomeInstructor(); break;
+    case "classes":     body = viewClasses(); break;
+    case "materials":   body = viewMaterials(); break;
+    case "notices":     body = viewNotices(); break;
+    case "reports":     body = viewReports(); break;
+    case "instructors": body = viewInstructors(); break;
+    case "classDetail": body = viewClassDetail(); break;
+    case "reportForm":  body = viewReportForm(); break;
+    default:            body = viewHomeInstructor();
+  }
+  app.innerHTML =
+    '<header class="top"><div class="top-inner">' +
+      '<div class="logo"><img src="logo.svg" alt="온나에듀랩" onerror="this.style.display=\'none\'">' +
+        '<span class="logo-text">온나 강사 허브<span class="dot">.</span><small>ONNA EDU LAB</small></span></div>' +
+      '<div class="top-right">' +
+        (DEMO ? '<span class="demo-badge">데모 모드</span>' : '') +
+        '<span class="user-chip">' + esc(state.user.name) + '</span>' +
+        '<button class="btn-logout" onclick="logout()">로그아웃</button>' +
+      '</div></div>' +
+      '<nav class="tabs">' + tabs.map(t =>
+        '<button class="' + (activeTab === t[0] ? "active" : "") + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + '</button>'
+      ).join("") + '</nav>' +
+    '</header>' +
+    '<main>' + body + '</main>' +
+    '<footer>온나에듀랩 · 찾아가는 AI·SW 진로체험' + (DEMO ? ' · 데모 모드에서는 입력 내용이 저장되지 않아요' : '') + '</footer>';
+}
+
+/* ---------- 로그인 ---------- */
+function viewLogin(){
+  const users = DEMO ? state.data.instructors : state.loginUsers;
+  const options = users.map(u =>
+    '<option value="' + esc(u.name) + '">' + esc(u.name) + (u.role === "대표" ? " (대표)" : "") + '</option>'
+  ).join("");
+  return '<div class="login-wrap">' +
+    '<div class="login-hero">' +
+      '<img class="login-logo" src="logo.svg" alt="온나에듀랩" onerror="this.style.display=\'none\'">' +
+      '<div class="big">온나 강사 허브<span class="dot">.</span></div>' +
+      '<div class="brand-sub">ONNA EDU LAB</div>' +
+      '<p>수업 배정 · 강의 자료 · 결과보고서를 한곳에서</p>' +
+      (DEMO ? '<p><span class="demo-badge">데모 모드</span></p>' : '') +
+    '</div>' +
+    '<div class="card">' +
+      '<form onsubmit="return doLogin(event)">' +
+        '<div class="field"><label>이름 선택</label>' +
+          (users.length
+            ? '<select id="login-name" required>' + options + '</select>'
+            : '<input type="text" id="login-name" placeholder="이름을 입력하세요" required>') +
+        '</div>' +
+        '<div class="field"><label>PIN (비밀번호)</label>' +
+          '<input type="password" id="login-pin" inputmode="numeric" placeholder="PIN 입력" required>' +
+          (DEMO ? '<div class="hint">데모 모드예요. 임시 PIN — 대표 1234 · 강사 1111~6666 · 보조 7777·8888 (아무거나 입력해도 들어가요)</div>' : '') +
+        '</div>' +
+        '<button class="btn block" type="submit">들어가기</button>' +
+      '</form>' +
+    '</div>' +
+    '<p class="muted" style="text-align:center">PIN을 잊었으면 대표님께 문의해 주세요.</p>' +
+  '</div>';
+}
+async function doLogin(e){
+  e.preventDefault();
+  const name = $("#login-name").value.trim();
+  const pin = $("#login-pin").value.trim();
+  if(DEMO){
+    const u = state.data.instructors.find(i => i.name === name);
+    if(!u){ alert("이름을 찾을 수 없어요."); return false; }
+    state.user = {name: u.name, role: u.role};
+    state.view = "home";
+    render();
+    toast(u.name + "님, 환영해요!");
+    return false;
+  }
+  try{
+    const json = await api("login", {name: name, pin: pin});
+    state.user = json.user;
+    await loadData();
+    state.view = "home";
+    render();
+    toast(state.user.name + "님, 환영해요!");
+  }catch(err){
+    alert(err.message);
+  }
+  return false;
+}
+function logout(){
+  state.user = null;
+  state.view = "home";
+  render();
+}
+
+/* ---------- 공통 조각 ---------- */
+function courseBadge(course){
+  const cls = course === COURSES[1] ? "course2" : "course1";
+  const label = course === COURSES[1] ? "마이크로비트" : "AI 캐릭터·굿즈";
+  return '<span class="badge ' + cls + '">' + label + '</span>';
+}
+function reportBadge(status){
+  if(status === "확인완료") return '<span class="badge st-confirmed">보고서 확인완료</span>';
+  if(status === "제출") return '<span class="badge st-submitted">보고서 제출됨</span>';
+  if(status === "작성중") return '<span class="badge st-draft">보고서 작성중</span>';
+  return "";
+}
+function classCard(c, opts){
+  opts = opts || {};
+  const today = todayStr();
+  const rep = reportForClass(c.id);
+  const badges = [courseBadge(c.course)];
+  if(String(c.date).slice(0,10) === today) badges.push('<span class="badge today">오늘</span>');
+  if(!c.instructor) badges.push('<span class="badge unassigned">미배정</span>');
+  if(rep) badges.push(reportBadge(rep.status));
+  else if(String(c.date).slice(0,10) < today && c.instructor) badges.push('<span class="badge unassigned">보고서 미제출</span>');
+  return '<div class="card class-card" onclick="setView(\'classDetail\',\'' + esc(c.id) + '\')">' +
+    '<div class="class-head"><span class="class-title">' + esc(c.school) + ' ' + esc(c.gradeClass) + '</span>' + badges.join(" ") + '</div>' +
+    '<div class="class-meta"><b>' + fmtDate(c.date) + ' ' + esc(c.startTime) + '</b> · 2차시 90분 · ' + esc(c.headcount) + '명' +
+      (opts.hideInstructor ? '' : ' · 담당 <b>' + esc(c.instructor || "미정") + '</b>') +
+    '</div>' +
+  '</div>';
+}
+function noticeCard(n){
+  return '<div class="card">' +
+    '<div class="row-between"><span class="notice-title">' + esc(n.title) + '</span>' +
+    (String(n.must).toUpperCase() === "Y" ? '<span class="badge must">필독</span>' : '') + '</div>' +
+    '<div class="muted">' + fmtDate(n.date) + '</div>' +
+    '<div class="notice-body">' + esc(n.body) + '</div>' +
+  '</div>';
+}
+function missingReportClasses(list){
+  const today = todayStr();
+  return list.filter(c => {
+    if(String(c.date).slice(0,10) > today || !c.instructor) return false;
+    const rep = reportForClass(c.id);
+    return !rep || rep.status === "작성중";
+  });
+}
+
+/* ---------- 대표 홈(대시보드) ---------- */
+function viewHomeAdmin(){
+  const today = todayStr();
+  const now = new Date();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  const toStr = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const weekClasses = state.data.classes.filter(c => {
+    const d = String(c.date).slice(0,10);
+    return d >= toStr(monday) && d <= toStr(sunday) && c.status !== "취소";
+  });
+  const unassigned = state.data.classes.filter(c => !c.instructor && String(c.date).slice(0,10) >= today && c.status !== "취소");
+  const missing = missingReportClasses(state.data.classes);
+  const upcoming = sortedClasses(state.data.classes.filter(c => String(c.date).slice(0,10) >= today && c.status !== "취소")).slice(0,6);
+  const recentNotices = state.data.notices.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,2);
+
+  let html = '<h2 class="page">대표 대시보드</h2><p class="page-sub">' + fmtDate(today) + ' 기준 운영 현황이에요.</p>';
+  html += '<div class="grid-stats">' +
+    '<div class="stat"><div class="num">' + weekClasses.length + '</div><div class="lbl">이번 주 수업</div></div>' +
+    '<div class="stat' + (unassigned.length ? " warn" : " good") + '"><div class="num">' + unassigned.length + '</div><div class="lbl">미배정 수업</div></div>' +
+    '<div class="stat' + (missing.length ? " warn" : " good") + '"><div class="num">' + missing.length + '</div><div class="lbl">보고서 미제출</div></div>' +
+    '<div class="stat"><div class="num">' + state.data.instructors.filter(i => i.role !== "대표").length + '</div><div class="lbl">협력강사</div></div>' +
+  '</div>';
+  if(unassigned.length){
+    html += '<h3 class="sec">⚠️ 배정이 필요한 수업</h3>' + sortedClasses(unassigned).map(c => classCard(c)).join("");
+  }
+  html += '<h3 class="sec">다가오는 수업</h3>';
+  html += upcoming.length ? upcoming.map(c => classCard(c)).join("") : '<div class="card empty">예정된 수업이 없어요.<br>수업 배정 탭에서 새 수업을 등록해 주세요.</div>';
+  html += '<h3 class="sec">최근 공지</h3>';
+  html += recentNotices.length ? recentNotices.map(noticeCard).join("") : '<div class="card empty">공지가 없어요.</div>';
+  return html;
+}
+
+/* ---------- 강사 홈(내 수업) ---------- */
+function viewHomeInstructor(){
+  const today = todayStr();
+  const mine = state.data.classes.filter(c => c.instructor === state.user.name && c.status !== "취소");
+  const upcoming = sortedClasses(mine.filter(c => String(c.date).slice(0,10) >= today));
+  const past = sortedClasses(mine.filter(c => String(c.date).slice(0,10) < today)).reverse();
+  const missing = missingReportClasses(mine);
+  const recentNotices = state.data.notices.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,2);
+
+  let html = '<h2 class="page">' + esc(state.user.name) + '님, 안녕하세요</h2>' +
+    '<p class="page-sub">내 수업과 할 일을 확인하세요.</p>';
+  if(missing.length){
+    html += '<div class="warn-box">📝 결과보고서 제출이 필요한 수업이 ' + missing.length + '개 있어요.</div>';
+    html += missing.map(c =>
+      '<div class="card"><div class="row-between"><div>' +
+        '<div class="class-title">' + esc(c.school) + ' ' + esc(c.gradeClass) + '</div>' +
+        '<div class="class-meta">' + fmtDate(c.date) + ' ' + esc(c.startTime) + ' · ' + esc(c.course) + '</div>' +
+      '</div><button class="btn small orange" onclick="setView(\'reportForm\',\'' + esc(c.id) + '\')">보고서 쓰기</button></div></div>'
+    ).join("");
+  }
+  html += '<h3 class="sec">다가오는 내 수업</h3>';
+  html += upcoming.length
+    ? upcoming.map(c => classCard(c, {hideInstructor:true})).join("")
+    : '<div class="card empty">예정된 수업이 없어요.</div>';
+  if(past.length){
+    html += '<h3 class="sec">지난 수업</h3>' + past.slice(0,5).map(c => classCard(c, {hideInstructor:true})).join("");
+  }
+  html += '<h3 class="sec">최근 공지</h3>';
+  html += recentNotices.length ? recentNotices.map(noticeCard).join("") : '<div class="card empty">공지가 없어요.</div>';
+  return html;
+}
+/* ---------- 수업 배정 (대표) ---------- */
+function instructorOptions(selected, includeEmpty){
+  let html = includeEmpty ? '<option value="">미배정</option>' : '';
+  html += state.data.instructors.map(i =>
+    '<option value="' + esc(i.name) + '"' + (i.name === selected ? " selected" : "") + '>' + esc(i.name) + '</option>'
+  ).join("");
+  return html;
+}
+function viewClasses(){
+  const editing = state.editingClassId ? classById(state.editingClassId) : null;
+  const c = editing || {school:"", gradeClass:"", date:todayStr(), startTime:"09:00", course:COURSES[0], headcount:25, instructor:"", status:"예정", slideLink:"", accountGuide:""};
+  const list = sortedClasses(state.data.classes);
+  let html = '<h2 class="page">수업 배정</h2><p class="page-sub">수업을 등록하고 담당 강사를 지정하세요. 같은 강사가 겹치는 시간에 잡히면 경고가 떠요.</p>';
+  html += '<div class="card"><h3 class="sec" style="margin-top:0">' + (editing ? "수업 수정" : "새 수업 등록") + '</h3>' +
+    '<form onsubmit="return submitClass(event)">' +
+      '<div class="form-2col">' +
+        '<div class="field"><label>학교·기관</label><input type="text" id="cf-school" value="' + esc(c.school) + '" placeholder="예: 밀양여자중학교" required></div>' +
+        '<div class="field"><label>학년·반</label><input type="text" id="cf-grade" value="' + esc(c.gradeClass) + '" placeholder="예: 1학년 3반" required></div>' +
+      '</div>' +
+      '<div class="form-2col">' +
+        '<div class="field"><label>날짜</label><input type="date" id="cf-date" value="' + esc(String(c.date).slice(0,10)) + '" required></div>' +
+        '<div class="field"><label>시작 시간</label><input type="time" id="cf-time" value="' + esc(c.startTime) + '" required></div>' +
+      '</div>' +
+      '<div class="field"><label>과정</label><select id="cf-course">' +
+        COURSES.map(x => '<option' + (x === c.course ? " selected" : "") + '>' + esc(x) + '</option>').join("") +
+      '</select></div>' +
+      '<div class="form-2col">' +
+        '<div class="field"><label>인원</label><input type="number" id="cf-count" value="' + esc(c.headcount) + '" min="1" required></div>' +
+        '<div class="field"><label>담당 강사</label><select id="cf-instructor">' + instructorOptions(c.instructor, true) + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>상태</label><select id="cf-status">' +
+        ["예정","완료","취소"].map(x => '<option' + (x === c.status ? " selected" : "") + '>' + x + '</option>').join("") +
+      '</select></div>' +
+      '<div class="field"><label>우리 반 슬라이드 링크 (선택)</label><input type="url" id="cf-slide" value="' + esc(c.slideLink || "") + '" placeholder="https://docs.google.com/presentation/..."></div>' +
+      '<div class="field"><label>캔바 학생계정 안내 (선택)</label><input type="text" id="cf-account" value="' + esc(c.accountGuide || "") + '" placeholder="예: onna01~onna15"></div>' +
+      '<div class="btn-row"><button class="btn" type="submit">' + (editing ? "수정 저장" : "수업 등록") + '</button>' +
+      (editing ? '<button class="btn ghost" type="button" onclick="state.editingClassId=null;render()">취소</button>' : '') +
+      '</div>' +
+    '</form></div>';
+  html += '<h3 class="sec">전체 수업 (' + list.length + ')</h3>';
+  html += list.length ? list.map(x => {
+    const rep = reportForClass(x.id);
+    return '<div class="card">' +
+      '<div class="class-head"><span class="class-title">' + esc(x.school) + ' ' + esc(x.gradeClass) + '</span>' +
+        courseBadge(x.course) +
+        (!x.instructor ? '<span class="badge unassigned">미배정</span>' : '') +
+        (rep ? reportBadge(rep.status) : '') +
+        (x.status === "취소" ? '<span class="badge unassigned">취소</span>' : '') +
+      '</div>' +
+      '<div class="class-meta"><b>' + fmtDate(x.date) + ' ' + esc(x.startTime) + '</b> · ' + esc(x.headcount) + '명 · 담당 <b>' + esc(x.instructor || "미정") + '</b></div>' +
+      '<div class="btn-row">' +
+        '<select class="assign-quick" onchange="quickAssign(\'' + esc(x.id) + '\', this.value)">' + instructorOptions(x.instructor, true) + '</select>' +
+        '<button class="btn small sub" onclick="editClass(\'' + esc(x.id) + '\')">수정</button>' +
+        '<button class="btn small ghost" onclick="setView(\'classDetail\',\'' + esc(x.id) + '\')">상세</button>' +
+      '</div></div>';
+  }).join("") : '<div class="card empty">등록된 수업이 없어요.</div>';
+  return html;
+}
+function findConflict(cls, excludeId){
+  if(!cls.instructor) return null;
+  return state.data.classes.find(x =>
+    String(x.id) !== String(excludeId) &&
+    x.instructor === cls.instructor &&
+    String(x.date).slice(0,10) === String(cls.date).slice(0,10) &&
+    x.status !== "취소" &&
+    Math.abs(timeToMin(x.startTime) - timeToMin(cls.startTime)) < 90
+  );
+}
+function submitClass(e){
+  e.preventDefault();
+  const cls = {
+    id: state.editingClassId || uid(),
+    school: $("#cf-school").value.trim(),
+    gradeClass: $("#cf-grade").value.trim(),
+    date: $("#cf-date").value,
+    startTime: $("#cf-time").value,
+    course: $("#cf-course").value,
+    headcount: $("#cf-count").value,
+    instructor: $("#cf-instructor").value,
+    status: $("#cf-status").value,
+    slideLink: $("#cf-slide").value.trim(),
+    accountGuide: $("#cf-account").value.trim()
+  };
+  const conflict = findConflict(cls, state.editingClassId);
+  if(conflict){
+    const ok = confirm("⚠️ 일정 충돌 경고\n\n" + cls.instructor + "님은 같은 날 " + conflict.startTime +
+      "에 " + conflict.school + " " + conflict.gradeClass + " 수업이 이미 있어요. (2차시 90분 기준 겹침)\n\n그래도 저장할까요?");
+    if(!ok) return false;
+  }
+  const isEdit = !!state.editingClassId;
+  mutate(isEdit ? "updateClass" : "addClass", {class: cls}, () => {
+    if(isEdit){
+      const i = state.data.classes.findIndex(x => String(x.id) === String(cls.id));
+      if(i >= 0) state.data.classes[i] = cls;
+    }else{
+      state.data.classes.push(cls);
+    }
+    state.editingClassId = null;
+  }, isEdit ? "수업을 수정했어요." : "수업을 등록했어요.");
+  return false;
+}
+function editClass(id){
+  state.editingClassId = id;
+  render();
+  window.scrollTo(0,0);
+}
+function quickAssign(id, instructor){
+  const c = classById(id);
+  if(!c) return;
+  const updated = Object.assign({}, c, {instructor: instructor});
+  const conflict = findConflict(updated, id);
+  if(conflict){
+    const ok = confirm("⚠️ 일정 충돌 경고\n\n" + instructor + "님은 같은 날 " + conflict.startTime +
+      "에 " + conflict.school + " " + conflict.gradeClass + " 수업이 이미 있어요.\n\n그래도 배정할까요?");
+    if(!ok){ render(); return; }
+  }
+  mutate("updateClass", {class: updated}, () => { c.instructor = instructor; },
+    instructor ? instructor + "님으로 배정했어요." : "배정을 해제했어요.");
+}
+
+/* ---------- 수업 상세 ---------- */
+function viewClassDetail(){
+  const c = classById(state.detailClassId);
+  if(!c) return '<div class="card empty">수업을 찾을 수 없어요.</div>';
+  const mats = state.data.materials.filter(m => m.course === c.course);
+  const rep = reportForClass(c.id);
+  let html = '<button class="btn small ghost" onclick="setView(\'home\')">← 뒤로</button>';
+  html += '<h2 class="page" style="margin-top:12px">' + esc(c.school) + ' ' + esc(c.gradeClass) + '</h2>';
+  html += '<p class="page-sub">' + courseBadge(c.course) + ' ' + (rep ? reportBadge(rep.status) : '') + '</p>';
+  html += '<div class="card">' +
+    '<div class="class-meta" style="font-size:15px">' +
+      '📅 <b>' + fmtDate(c.date) + ' ' + esc(c.startTime) + '</b> 시작 · 2차시 90분<br>' +
+      '👥 ' + esc(c.headcount) + '명 · 담당 강사 <b>' + esc(c.instructor || "미정") + '</b><br>' +
+      '📚 ' + esc(c.course) +
+    '</div></div>';
+  if(c.slideLink){
+    html += '<a class="btn block" href="' + esc(c.slideLink) + '" target="_blank" rel="noopener" style="text-decoration:none;margin-top:12px">📊 우리 반 슬라이드 열기</a>';
+  }
+  if(c.accountGuide){
+    html += '<div class="card" style="margin-top:12px">' +
+      '<h3 class="sec" style="margin-top:0">🎨 캔바 학생계정</h3>' +
+      '<div class="class-meta" style="font-size:15px">' +
+        '계정 범위: <b>' + esc(c.accountGuide) + '</b><br>' +
+        '임시비밀번호: <b>onna12345*</b><br>' +
+        '학생 접속: <a href="https://www.canva.com/ko_kr/abc/" target="_blank" rel="noopener">canva.com/ko_kr/abc</a>' +
+      '</div></div>';
+  }
+  html += '<h3 class="sec">수업 자료 바로 열기</h3>';
+  html += mats.length ? mats.map(materialCard).join("") : '<div class="card empty">등록된 자료가 없어요.</div>';
+  html += '<h3 class="sec">수업 전 체크리스트</h3><div class="card"><ul class="checklist">' +
+    CHECKLIST.map(item => '<li><input type="checkbox"><span>' + esc(item) + '</span></li>').join("") +
+  '</ul></div>';
+  if(!isAdmin() && c.instructor === state.user.name){
+    html += '<button class="btn block orange" onclick="setView(\'reportForm\',\'' + esc(c.id) + '\')">' +
+      (rep ? "결과보고서 이어 쓰기 / 수정" : "결과보고서 작성하기") + '</button>';
+  }
+  if(isAdmin() && rep){
+    html += '<button class="btn block sub" onclick="setView(\'reports\')">제출된 보고서 확인하기</button>';
+  }
+  return html;
+}
+
+/* ---------- 자료실 ---------- */
+function materialCard(m){
+  const isApp = /라이브|웹앱|메이크코드|캔바/.test(m.title);
+  return '<div class="card"><a class="mat-link" href="' + esc(m.link) + '" target="_blank" rel="noopener">' +
+    '<span class="mat-ico' + (m.course === COURSES[1] ? " blue" : "") + '">' + (isApp ? "🖥️" : "📊") + '</span>' +
+    '<span><span class="mat-title">' + esc(m.title) + '</span>' +
+    (m.desc ? '<br><span class="mat-desc">' + esc(m.desc) + '</span>' : '') +
+    '</span></a></div>';
+}
+function viewMaterials(){
+  let html = '<h2 class="page">강의 자료실</h2><p class="page-sub">과정별 표준 슬라이드와 수업용 웹앱 링크예요. 항상 최신 버전을 사용해 주세요.</p>';
+  COURSES.forEach(course => {
+    const mats = state.data.materials.filter(m => m.course === course);
+    html += '<h3 class="sec">' + courseBadge(course) + ' ' + esc(course) + '</h3>';
+    html += mats.length ? mats.map(materialCard).join("") : '<div class="card empty">등록된 자료가 없어요.</div>';
+  });
+  if(isAdmin()){
+    html += '<h3 class="sec">자료 등록 (대표)</h3><div class="card">' +
+      '<form onsubmit="return submitMaterial(event)">' +
+        '<div class="field"><label>과정</label><select id="mf-course">' +
+          COURSES.map(x => '<option>' + esc(x) + '</option>').join("") + '</select></div>' +
+        '<div class="field"><label>제목</label><input type="text" id="mf-title" placeholder="예: 표준 강의 슬라이드 v4" required></div>' +
+        '<div class="field"><label>링크 (구글 드라이브 공유 링크 등)</label><input type="text" id="mf-link" placeholder="https://..." required></div>' +
+        '<div class="field"><label>설명</label><input type="text" id="mf-desc" placeholder="예: 2026-12-20 수정, 2차시 표준"></div>' +
+        '<button class="btn block" type="submit">자료 등록</button>' +
+      '</form></div>';
+  }
+  return html;
+}
+function submitMaterial(e){
+  e.preventDefault();
+  const m = {
+    id: uid(),
+    course: $("#mf-course").value,
+    title: $("#mf-title").value.trim(),
+    link: $("#mf-link").value.trim(),
+    desc: $("#mf-desc").value.trim()
+  };
+  mutate("addMaterial", {material: m}, () => state.data.materials.push(m), "자료를 등록했어요.");
+  return false;
+}
+
+/* ---------- 공지 ---------- */
+function viewNotices(){
+  const list = state.data.notices.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  let html = '<h2 class="page">공지·안내</h2><p class="page-sub">수업 운영 공지와 안내 사항이에요.</p>';
+  html += list.length ? list.map(noticeCard).join("") : '<div class="card empty">공지가 없어요.</div>';
+  html += '<h3 class="sec">수업 전 체크리스트</h3><div class="card"><ul class="checklist">' +
+    CHECKLIST.map(item => '<li><input type="checkbox"><span>' + esc(item) + '</span></li>').join("") +
+  '</ul></div>';
+  if(isAdmin()){
+    html += '<h3 class="sec">공지 작성 (대표)</h3><div class="card">' +
+      '<form onsubmit="return submitNotice(event)">' +
+        '<div class="field"><label>제목</label><input type="text" id="nf-title" required></div>' +
+        '<div class="field"><label>내용</label><textarea id="nf-body" required></textarea></div>' +
+        '<div class="field"><label class="check-line"><input type="checkbox" id="nf-must"> 필독 공지로 표시</label></div>' +
+        '<button class="btn block" type="submit">공지 올리기</button>' +
+      '</form></div>';
+  }
+  return html;
+}
+function submitNotice(e){
+  e.preventDefault();
+  const n = {
+    id: uid(),
+    title: $("#nf-title").value.trim(),
+    body: $("#nf-body").value.trim(),
+    date: todayStr(),
+    must: $("#nf-must").checked ? "Y" : ""
+  };
+  mutate("addNotice", {notice: n}, () => state.data.notices.push(n), "공지를 올렸어요.");
+  return false;
+}
+/* ---------- 보고서 목록 (대표) ---------- */
+function viewReports(){
+  const filters = ["전체","작성중","제출","확인완료"];
+  const list = state.data.reports
+    .filter(r => state.reportFilter === "전체" || r.status === state.reportFilter)
+    .slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const missing = missingReportClasses(state.data.classes);
+  let html = '<h2 class="page">강의 결과보고서</h2><p class="page-sub">강사가 제출한 보고서를 확인하세요.</p>';
+  if(missing.length){
+    html += '<div class="warn-box">📝 보고서 미제출 수업 ' + missing.length + '개: ' +
+      missing.map(c => esc(c.school) + ' ' + esc(c.gradeClass) + '(' + esc(c.instructor) + ')').join(", ") + '</div>';
+  }
+  html += '<div class="filter-row">' + filters.map(f =>
+    '<button class="' + (state.reportFilter === f ? "active" : "") + '" onclick="state.reportFilter=\'' + f + '\';render()">' + f + '</button>'
+  ).join("") + '</div>';
+  html += list.length ? list.map(r => {
+    const c = classById(r.classId);
+    const urls = String(r.photoUrl || "").split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+    const demoPhotos = (r.photos || []).map(p => p.data);
+    let photoHtml = "";
+    if(demoPhotos.length){
+      photoHtml = '<div class="photo-grid">' + demoPhotos.map(src => '<img src="' + src + '" alt="수업 사진">').join("") + '</div>';
+    }else if(urls.length){
+      photoHtml = '<div class="hint">📷 사진 ' + urls.length + '장: ' +
+        urls.map((u,i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">사진' + (i+1) + '</a>').join(" · ") + '</div>';
+    }
+    return '<div class="card">' +
+      '<div class="class-head"><span class="class-title">' + (c ? esc(c.school) + ' ' + esc(c.gradeClass) : "수업 정보 없음") + '</span>' + reportBadge(r.status) + '</div>' +
+      '<div class="class-meta">' + (c ? fmtDate(c.date) + ' ' + esc(c.startTime) + ' · ' + esc(c.course) + ' · ' : '') +
+        '강사 <b>' + esc(r.instructor) + '</b> · 실제 인원 ' + esc(r.actualCount) + '명 · 작성 ' + fmtDate(r.date) + '</div>' +
+      '<div class="notice-body"><b>진행 내용</b>\n' + esc(r.content) + '</div>' +
+      (r.reaction ? '<div class="notice-body"><b>학생 반응</b>\n' + esc(r.reaction) + '</div>' : '') +
+      (r.notes ? '<div class="notice-body"><b>특이사항</b>\n' + esc(r.notes) + '</div>' : '') +
+      photoHtml +
+      (r.status !== "확인완료"
+        ? '<div class="btn-row"><button class="btn small" onclick="setReportStatus(\'' + esc(r.id) + '\',\'확인완료\')">확인완료로 표시</button></div>'
+        : '') +
+    '</div>';
+  }).join("") : '<div class="card empty">해당 상태의 보고서가 없어요.</div>';
+  return html;
+}
+function setReportStatus(id, status){
+  mutate("updateReportStatus", {id: id, status: status}, () => {
+    const r = state.data.reports.find(x => String(x.id) === String(id));
+    if(r) r.status = status;
+  }, "보고서를 " + status + "로 표시했어요.");
+}
+
+/* ---------- 보고서 작성 (강사) ---------- */
+function viewReportForm(){
+  const mine = sortedClasses(state.data.classes.filter(c =>
+    (isAdmin() || c.instructor === state.user.name) && c.status !== "취소"));
+  const selectedId = state.reportClassId || (missingReportClasses(mine)[0] || mine[0] || {}).id;
+  const existing = selectedId ? reportForClass(selectedId) : null;
+  const r = existing || {actualCount:"", content:"", reaction:"", notes:"", status:""};
+  let html = '<h2 class="page">결과보고서 작성</h2><p class="page-sub">수업 후 사진과 함께 제출해 주세요. 임시저장하면 나중에 이어 쓸 수 있어요.</p>';
+  if(!mine.length) return html + '<div class="card empty">배정된 수업이 없어요.</div>';
+  html += '<div class="card"><form onsubmit="return false">' +
+    '<div class="field"><label>수업 선택</label><select id="rf-class" onchange="setView(\'reportForm\', this.value)">' +
+      mine.map(c => {
+        const rep = reportForClass(c.id);
+        return '<option value="' + esc(c.id) + '"' + (String(c.id) === String(selectedId) ? " selected" : "") + '>' +
+          fmtDate(c.date) + ' ' + esc(c.school) + ' ' + esc(c.gradeClass) + ' (' + esc(c.course) + ')' +
+          (rep ? " · " + rep.status : " · 미제출") + '</option>';
+      }).join("") +
+    '</select></div>' +
+    (existing ? '<div class="hint" style="margin-bottom:10px">현재 상태: ' + reportBadge(existing.status) + ' — 수정해서 다시 저장할 수 있어요.</div>' : '') +
+    '<div class="field"><label>실제 참여 인원</label><input type="number" id="rf-count" min="0" value="' + esc(r.actualCount) + '" placeholder="예: 25"></div>' +
+    '<div class="field"><label>수업 사진 첨부 (여러 장 가능)</label>' +
+      '<input type="file" id="rf-photos" accept="image/*" multiple onchange="handlePhotos(this)">' +
+      '<div class="hint">사진은 대표님 드라이브 폴더에 저장돼요. 얼굴이 크게 나온 사진은 학교 동의 범위를 확인해 주세요.</div>' +
+      '<div class="photo-grid" id="rf-preview">' +
+        state.draftPhotos.map(p => '<img src="' + p.data + '" alt="첨부 사진">').join("") +
+      '</div></div>' +
+    '<div class="field"><label>진행 내용</label><textarea id="rf-content" placeholder="차시별로 무엇을 했는지 적어 주세요">' + esc(r.content) + '</textarea></div>' +
+    '<div class="field"><label>학생 반응</label><textarea id="rf-reaction" placeholder="학생들 반응, 인상 깊었던 순간">' + esc(r.reaction) + '</textarea></div>' +
+    '<div class="field"><label>특이사항</label><textarea id="rf-notes" placeholder="기기 문제, 일정 변경, 다음 수업 참고 사항 등">' + esc(r.notes) + '</textarea></div>' +
+    '<div class="btn-row">' +
+      '<button class="btn sub" type="button" onclick="submitReport(\'작성중\')">임시저장</button>' +
+      '<button class="btn orange" type="button" onclick="submitReport(\'제출\')">제출하기</button>' +
+    '</div>' +
+  '</form></div>';
+  return html;
+}
+function handlePhotos(input){
+  const files = Array.from(input.files || []);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.draftPhotos.push({name: file.name, data: reader.result});
+      const prev = $("#rf-preview");
+      if(prev) prev.innerHTML = state.draftPhotos.map(p => '<img src="' + p.data + '" alt="첨부 사진">').join("");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function submitReport(status){
+  const classId = $("#rf-class").value;
+  const existing = reportForClass(classId);
+  const report = {
+    id: existing ? existing.id : uid(),
+    classId: classId,
+    instructor: state.user.name,
+    actualCount: $("#rf-count").value,
+    content: $("#rf-content").value.trim(),
+    reaction: $("#rf-reaction").value.trim(),
+    notes: $("#rf-notes").value.trim(),
+    photoUrl: existing ? (existing.photoUrl || "") : "",
+    status: status,
+    date: todayStr()
+  };
+  if(status === "제출" && !report.content){
+    alert("진행 내용을 적어 주세요.");
+    return;
+  }
+  const photos = state.draftPhotos.slice();
+  mutate("saveReport", {report: report, photos: photos}, () => {
+    const demoReport = Object.assign({}, report, {
+      photos: ((existing && existing.photos) || []).concat(photos)
+    });
+    const i = state.data.reports.findIndex(x => String(x.id) === String(report.id));
+    if(i >= 0) state.data.reports[i] = demoReport; else state.data.reports.push(demoReport);
+    state.draftPhotos = [];
+    state.view = "home";
+  }, status === "제출" ? "보고서를 제출했어요. 수고하셨어요!" : "임시저장했어요.");
+  if(!DEMO){ state.draftPhotos = []; }
+}
+
+/* ---------- 강사 관리 (대표) ---------- */
+function viewInstructors(){
+  const thisMonth = todayStr().slice(0,7);
+  let html = '<h2 class="page">강사 관리</h2><p class="page-sub">협력강사 등록과 담당 과정을 관리하세요.</p>';
+  html += state.data.instructors.map(i => {
+    const monthCount = state.data.classes.filter(c =>
+      c.instructor === i.name && String(c.date).slice(0,7) === thisMonth && c.status !== "취소").length;
+    const totalCount = state.data.classes.filter(c => c.instructor === i.name && c.status !== "취소").length;
+    return '<div class="card"><div class="row-between">' +
+      '<div><span class="class-title">' + esc(i.name) + '</span> ' +
+        (i.role === "대표" ? '<span class="badge must">대표</span>' : '') +
+        '<div class="class-meta">담당 과정: ' + esc(i.courses || "-") + '<br>' +
+        '연락처: ' + esc(i.phone || "-") + ' · PIN: ' + esc(i.pin) + '</div></div>' +
+      '<div style="text-align:right"><div style="font-size:22px;font-weight:800">' + monthCount + '회</div>' +
+        '<div class="muted">이번 달 수업<br>(전체 ' + totalCount + '회)</div></div>' +
+    '</div></div>';
+  }).join("");
+  html += '<h3 class="sec">강사 추가</h3><div class="card">' +
+    '<form onsubmit="return submitInstructor(event)">' +
+      '<div class="form-2col">' +
+        '<div class="field"><label>이름</label><input type="text" id="if-name" placeholder="예: 홍길동 강사" required></div>' +
+        '<div class="field"><label>PIN (로그인 비밀번호)</label><input type="text" id="if-pin" inputmode="numeric" placeholder="예: 4321" required></div>' +
+      '</div>' +
+      '<div class="form-2col">' +
+        '<div class="field"><label>역할</label><select id="if-role"><option>강사</option><option>대표</option></select></div>' +
+        '<div class="field"><label>연락처</label><input type="tel" id="if-phone" placeholder="010-0000-0000"></div>' +
+      '</div>' +
+      '<div class="field"><label>담당 가능 과정</label>' +
+        COURSES.map((x,idx) =>
+          '<label class="check-line" style="margin-bottom:6px"><input type="checkbox" class="if-course" value="' + esc(x) + '"' + (idx === 0 ? " checked" : "") + '> ' + esc(x) + '</label>'
+        ).join("") +
+      '</div>' +
+      '<button class="btn block" type="submit">강사 등록</button>' +
+      '<div class="hint">등록 후 강사에게 앱 링크와 PIN을 알려 주세요. PIN 변경은 구글 시트 강사 탭에서 직접 수정하면 돼요.</div>' +
+    '</form></div>';
+  return html;
+}
+function submitInstructor(e){
+  e.preventDefault();
+  const courses = Array.from(document.querySelectorAll(".if-course:checked")).map(x => x.value).join(", ");
+  const inst = {
+    name: $("#if-name").value.trim(),
+    pin: $("#if-pin").value.trim(),
+    role: $("#if-role").value,
+    courses: courses,
+    phone: $("#if-phone").value.trim()
+  };
+  if(state.data.instructors.some(i => i.name === inst.name)){
+    alert("같은 이름의 강사가 이미 있어요.");
+    return false;
+  }
+  mutate("addInstructor", {instructor: inst}, () => state.data.instructors.push(inst),
+    inst.name + "님을 등록했어요.");
+  return false;
+}
+
+/* ---------- 시작 ---------- */
+(async function init(){
+  if(!DEMO){
+    try{
+      const json = await api("listUsers");
+      state.loginUsers = json.users || [];
+    }catch(err){
+      state.loginUsers = [];
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
