@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="referrer" content="no-referrer">
 <title>온나 강사 허브 | 온나에듀랩</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -184,21 +182,39 @@ const CHECKLIST = [
   "수업 후 사진 촬영하고 결과보고서 제출"
 ];
 
-/* ---------- 데모 모드 예시 데이터 (가상 샘플만 — 실제 강사 정보는 서버에서만) ---------- */
+/* ---------- 데모 모드 예시 데이터 ---------- */
 function demoData(){
   return {
     instructors: [
-      {name:"샘플대표", pin:"1234", role:"대표", courses:"AI 캐릭터·굿즈 크리에이터, 마이크로비트 레트로 게임 개발자", phone:""},
-      {name:"샘플강사1", pin:"1111", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
-      {name:"샘플강사2", pin:"2222", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""}
+      {name:"이영의", pin:"1234", role:"대표", courses:"AI 캐릭터·굿즈 크리에이터, 마이크로비트 레트로 게임 개발자", phone:"0502-5554-5281"},
+      {name:"안해옥", pin:"1111", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"강회숙", pin:"2222", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"구효선", pin:"3333", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"최선미", pin:"4444", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"이채리", pin:"5555", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"오은하", pin:"6666", role:"강사", courses:"AI 캐릭터·굿즈 크리에이터", phone:""},
+      {name:"박영은", pin:"7777", role:"보조", courses:"공통 보조", phone:""},
+      {name:"박해영", pin:"8888", role:"보조", courses:"공통 보조", phone:""}
     ],
     classes: [
-      {id:"c01", school:"샘플중학교", gradeClass:"1학년 1반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"샘플강사1", status:"예정", slideLink:"", accountGuide:"onna01~onna15"},
-      {id:"c02", school:"샘플중학교", gradeClass:"1학년 2반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"샘플대표", status:"예정", slideLink:"", accountGuide:"onna16~onna30"},
-      {id:"c03", school:"샘플고등학교", gradeClass:"2학년 3반", date:"2026-12-18", startTime:"13:30", course:COURSES[1], headcount:20, instructor:"", status:"예정", slideLink:"", accountGuide:""}
+      {id:"c01", school:"밀양여자중학교", gradeClass:"1학년 1반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"구효선", status:"예정", slideLink: "https://docs.google.com/presentation/d/1YTmrmwiQe8if-sT0pDkzBzJaZbfOQ3Ad/edit?usp=drivesdk", accountGuide: "onna01~onna15"},
+      {id:"c02", school:"밀양여자중학교", gradeClass:"1학년 2반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"안해옥", status:"예정", slideLink: "https://docs.google.com/presentation/d/1UKXwtxtySVQdFhXQ6tNjOj1kCvfDD8c2/edit?usp=drivesdk", accountGuide: "onna16~onna30"},
+      {id:"c03", school:"밀양여자중학교", gradeClass:"1학년 3반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"강회숙", status:"예정", slideLink: "https://docs.google.com/presentation/d/1fSwUSVHZmFJpzPoVrOFY_WU9PWw6U3D0/edit?usp=drivesdk", accountGuide: "onna31~onna45"},
+      {id:"c04", school:"밀양여자중학교", gradeClass:"1학년 4반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"이채리", status:"예정", slideLink: "https://docs.google.com/presentation/d/1ZmupLfdQjEj51XSu2qOu1T9YquEcVgUV/edit?usp=drivesdk", accountGuide: "onna46~onna60"},
+      {id:"c05", school:"밀양여자중학교", gradeClass:"1학년 5반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"오은하", status:"예정", slideLink: "https://docs.google.com/presentation/d/1wuL1D4_gr2BDm5T2nO3vgl04o4qJiKj3/edit?usp=drivesdk", accountGuide: "onna61~onna75"},
+      {id:"c06", school:"밀양여자중학교", gradeClass:"1학년 6반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"이영의", status:"예정", slideLink: "https://docs.google.com/presentation/d/1ClIO1c9qppBBXrJiBylkxfJehqHQNI59/edit?usp=drivesdk", accountGuide: "onna76~onna90"},
+      {id:"c07", school:"밀양여자중학교", gradeClass:"1학년 7반", date:"2026-12-17", startTime:"08:50", course:COURSES[0], headcount:25, instructor:"최선미", status:"예정", slideLink: "https://docs.google.com/presentation/d/1mEG84PzVYdjr-6CPBWF1cACyWxZFZFe2/edit?usp=drivesdk", accountGuide: "onna91~onna105"},
+      {id:"c08", school:"밀양여자중학교", gradeClass:"2학년 1반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"이영의", status:"예정", slideLink: "https://docs.google.com/presentation/d/151EUzAJ9CYbQbcd2bqQsFVYkO_b9tCFU/edit?usp=drivesdk", accountGuide: "onna01~onna15"},
+      {id:"c09", school:"밀양여자중학교", gradeClass:"2학년 2반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"안해옥", status:"예정", slideLink: "https://docs.google.com/presentation/d/1-T_r43dX3gllwxWiI9yFKn-uXFKQrwcC/edit?usp=drivesdk", accountGuide: "onna16~onna30"},
+      {id:"c10", school:"밀양여자중학교", gradeClass:"2학년 3반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"강회숙", status:"예정", slideLink: "https://docs.google.com/presentation/d/1_nSY_4w-EK2c1vzQiAxCz2JctFYjE-CH/edit?usp=drivesdk", accountGuide: "onna31~onna45"},
+      {id:"c11", school:"밀양여자중학교", gradeClass:"2학년 4반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"구효선", status:"예정", slideLink: "https://docs.google.com/presentation/d/1btarvs4nI2-CyfvuHllZWhKD8qxHiyUQ/edit?usp=drivesdk", accountGuide: "onna46~onna60"},
+      {id:"c12", school:"밀양여자중학교", gradeClass:"2학년 5반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"최선미", status:"예정", slideLink: "https://docs.google.com/presentation/d/1iuoztknDJTq3htoksYzner_B6UTuDa2P/edit?usp=drivesdk", accountGuide: "onna61~onna75"},
+      {id:"c13", school:"밀양여자중학교", gradeClass:"2학년 6반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"이채리", status:"예정", slideLink: "https://docs.google.com/presentation/d/1f0TErmLwwLO42HXvNdArWQr53D7HT6FO/edit?usp=drivesdk", accountGuide: "onna76~onna90"},
+      {id:"c14", school:"밀양여자중학교", gradeClass:"2학년 7반", date:"2026-12-17", startTime:"10:40", course:COURSES[0], headcount:25, instructor:"오은하", status:"예정", slideLink: "https://docs.google.com/presentation/d/1yIEoTLZ4l0yWLkbXcPmT_dVT7ZOMtZXV/edit?usp=drivesdk", accountGuide: "onna91~onna105"}
     ],
     notices: [
-      {id:"n1", title:"샘플 공지 — 수업 배정 안내", body:"데모 모드에서 보이는 예시 공지입니다.\n실제 운영 데이터(강사·수업·공지)는 로그인 후 서버에서 불러옵니다.", date:"2026-12-15", must:"Y"}
+      {id:"n1", title:"12/17(목) 밀양여중 1·2학년 수업 배정 확정 안내", body:"12월 17일(목) 밀양여자중학교 1·2학년 수업 배정이 확정됐습니다.\n\n[일시]\n• 1~2교시 08:50~10:30: 1학년 1~7반\n• 3~4교시 10:40~12:20: 2학년 1~7반\n• 과정: 나만의 AI 캐릭터·굿즈 크리에이터 (전 반 동일)\n\n[대기실]\n2관 다목적실 2 (08:20 이전 도착 시 교실 PC 세팅 가능)\n\n[선생님별 배정 (1학년 / 2학년)]\n• 이영의 선생님: 1-6반 / 2-1반\n• 안해옥 선생님: 1-2반 / 2-2반\n• 강회숙 선생님: 1-3반 / 2-3반\n• 구효선 선생님: 1-1반 / 2-4반\n• 최선미 선생님: 1-7반 / 2-5반\n• 이채리 선생님: 1-4반 / 2-6반\n• 오은하 선생님: 1-5반 / 2-7반\n• 공통 보조: 박영은·박해영 선생님 (1~4교시 전체 반 지원)\n\n다른 반 링크와 헷갈리지 않도록 각 반 슬라이드와 온나 라이브 방 링크는 담당 선생님께 개인 톡으로 따로 보내드립니다.", date:"2026-12-15", must:"Y"},
+      {id:"n2", title:"12/16(수) 오후 2시 수업 준비 모임 안내", body:"12/17(목) 밀양여중 수업을 앞두고 최종 준비 및 시연 모임을 가집니다.\n\n• 일시: 12월 16일(수) 오후 2시\n• 장소: 경상남도 빅데이터센터 교육실 (경남연구원 1층 / 창원시 성산구 용지로 248)\n• 주차: 경남연구원 지하주차장 무료 이용 가능\n• 준비물: 수업에 사용하실 개인 노트북(또는 태블릿)\n\n12/17 수업 흐름과 반별 세팅을 한 번 맞춰 보고 가는 자리이니 편하게 와 주세요. 시간 괜찮으신지 확인 부탁드립니다.", date:"2026-12-15", must:""}
     ],
     materials: [
       {id:"m2", course:COURSES[0], title:"온나 라이브 교실 (수업용 웹앱)", link:"https://leeyoungui.github.io/onna-live/", desc:"학생 작품 전시·투표. 반별 방 링크는 수업 안내 확인"},
@@ -214,6 +230,7 @@ function demoData(){
 const state = {
   user: null,            // {name, role}
   data: DEMO ? demoData() : {instructors:[], classes:[], notices:[], materials:[], reports:[]},
+  loginUsers: [],        // 로그인 화면 이름 목록
   view: "home",
   detailClassId: null,
   reportClassId: null,
@@ -357,7 +374,10 @@ function render(){
 
 /* ---------- 로그인 ---------- */
 function viewLogin(){
-  // 강사 실명 목록을 화면에 미리 보여 주지 않습니다 — 성함을 직접 입력하고 PIN으로 확인합니다.
+  const users = DEMO ? state.data.instructors : state.loginUsers;
+  const options = users.map(u =>
+    '<option value="' + esc(u.name) + '">' + esc(u.name) + (u.role === "대표" ? " (대표)" : "") + '</option>'
+  ).join("");
   return '<div class="login-wrap">' +
     '<div class="login-hero">' +
       '<img class="login-logo" src="logo.svg" alt="온나에듀랩" onerror="this.style.display=\'none\'">' +
@@ -367,18 +387,18 @@ function viewLogin(){
       (DEMO ? '<p><span class="demo-badge">데모 모드</span></p>' : '') +
     '</div>' +
     '<div class="card">' +
-      '<form onsubmit="return doLogin(event)" autocomplete="off">' +
-        '<div class="field"><label for="login-name">성함</label>' +
-          '<input type="text" id="login-name" name="onna-user" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="성함을 입력해 주세요" required>' +
+      '<form onsubmit="return doLogin(event)">' +
+        '<div class="field"><label>이름</label>' +
+          '<input type="text" id="login-name" placeholder="이름을 입력하세요" autocomplete="off" required>' +
         '</div>' +
-        '<div class="field"><label for="login-pin">PIN (비밀번호)</label>' +
-          '<input type="password" id="login-pin" name="onna-pin" autocomplete="off" inputmode="numeric" placeholder="PIN 입력" required>' +
-          (DEMO ? '<div class="hint">데모 모드예요. 성함에 샘플대표를 넣고 PIN은 아무거나 입력하면 들어가요.</div>' : '') +
+        '<div class="field"><label>PIN (비밀번호)</label>' +
+          '<input type="password" id="login-pin" inputmode="numeric" placeholder="PIN 입력" required>' +
+          (DEMO ? '<div class="hint">데모 모드예요. 임시 PIN — 대표 1234 · 강사 1111~6666 · 보조 7777·8888 (아무거나 입력해도 들어가요)</div>' : '') +
         '</div>' +
         '<button class="btn block" type="submit">들어가기</button>' +
       '</form>' +
     '</div>' +
-    '<p class="muted" style="text-align:center">등록된 성함과 PIN을 입력해 주세요.<br>PIN을 잊었으면 대표님께 문의해 주세요.</p>' +
+    '<p class="muted" style="text-align:center">PIN을 잊었으면 대표님께 문의해 주세요.</p>' +
   '</div>';
 }
 async function doLogin(e){
@@ -950,7 +970,14 @@ function submitInstructor(e){
 
 /* ---------- 시작 ---------- */
 (async function init(){
-  // 로그인 전에는 강사 명단을 불러오지 않습니다(실명 비노출).
+  if(!DEMO){
+    try{
+      const json = await api("listUsers");
+      state.loginUsers = json.users || [];
+    }catch(err){
+      state.loginUsers = [];
+    }
+  }
   render();
 })();
 </script>
