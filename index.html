@@ -513,13 +513,28 @@ function viewHomeAdmin(){
   return html;
 }
 
+
+function myPerm(){
+  const me = state.data.instructors.find(i => i.name === state.user.name);
+  return !!(me && String(me.perm || "").toUpperCase() === "Y");
+}
+function canReportClass(c){
+  return c.instructor === state.user.name || (c.assistant === state.user.name && myPerm());
+}
+function togglePerm(name){
+  const inst = state.data.instructors.find(i => i.name === name);
+  const next = (inst && String(inst.perm || "").toUpperCase() === "Y") ? "" : "Y";
+  mutate("updateInstructor", {name: name, perm: next}, () => { if(inst) inst.perm = next; },
+    next ? name + "님에게 보고서·사진 입력 권한을 줬어요." : name + "님의 권한을 회수했어요.");
+}
+
 /* ---------- 강사 홈(내 수업) ---------- */
 function viewHomeInstructor(){
   const today = todayStr();
   const mine = state.data.classes.filter(c => (c.instructor === state.user.name || c.assistant === state.user.name) && c.status !== "취소");
   const upcoming = sortedClasses(mine.filter(c => String(c.date).slice(0,10) >= today));
   const past = sortedClasses(mine.filter(c => String(c.date).slice(0,10) < today)).reverse();
-  const missing = missingReportClasses(mine);
+  const missing = missingReportClasses(mine.filter(c => canReportClass(c)));
   const recentNotices = state.data.notices.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,2);
 
   let html = '<h2 class="page">' + esc(state.user.name) + '님, 안녕하세요</h2>' +
@@ -677,7 +692,7 @@ function viewClassDetail(){
   const c = classById(state.detailClassId);
   if(!c) return '<div class="card empty">수업을 찾을 수 없어요.</div>';
   const mats = state.data.materials.filter(m => m.course === c.course);
-  const canDownload = isAdmin() || c.instructor === state.user.name;
+  const canDownload = isAdmin() || canReportClass(c);
   const rep = reportForClass(c.id);
   let html = '<button class="btn small ghost" onclick="setView(\'home\')">← 뒤로</button>';
   html += '<h2 class="page" style="margin-top:12px">' + esc(c.school) + ' ' + esc(c.gradeClass) + '</h2>';
@@ -709,7 +724,7 @@ function viewClassDetail(){
   html += '<h3 class="sec">수업 전 체크리스트</h3><div class="card"><ul class="checklist">' +
     CHECKLIST.map(item => '<li><input type="checkbox"><span>' + esc(item) + '</span></li>').join("") +
   '</ul></div>';
-  if(c.instructor === state.user.name){
+  if(canReportClass(c)){
     html += '<button class="btn block orange" onclick="setView(\'reportForm\',\'' + esc(c.id) + '\')">' +
       (rep ? "결과보고서 이어 쓰기 / 수정" : "결과보고서 작성하기") + '</button>';
   }
@@ -722,7 +737,7 @@ function viewClassDetail(){
 /* ---------- 자료실 ---------- */
 function materialCard(m){
   const isApp = /라이브|웹앱|메이크코드|캔바/.test(m.title);
-  const pureAssistant = !isAdmin() && !state.data.classes.some(c => c.instructor === state.user.name);
+  const pureAssistant = !isAdmin() && !myPerm() && !state.data.classes.some(c => c.instructor === state.user.name);
   if(pureAssistant){
     return '<div class="card"><span class="mat-link">' +
       '<span class="mat-ico' + (m.course === COURSES[1] ? " blue" : "") + '">' + (isApp ? "🖥️" : "📊") + '</span>' +
@@ -851,12 +866,14 @@ function setReportStatus(id, status){
 /* ---------- 보고서 작성 (강사) ---------- */
 function viewReportForm(){
   const mine = sortedClasses(state.data.classes.filter(c =>
-    c.instructor === state.user.name && c.status !== "취소"));
-  const selectedId = state.reportClassId || (missingReportClasses(mine)[0] || mine[0] || {}).id;
+    canReportClass(c) && c.status !== "취소"));
+  const selectedId = mine.some(c => String(c.id) === String(state.reportClassId))
+    ? state.reportClassId
+    : (missingReportClasses(mine)[0] || mine[0] || {}).id;
   const existing = selectedId ? reportForClass(selectedId) : null;
   const r = existing || {actualCount:"", content:"", reaction:"", notes:"", status:""};
   let html = '<h2 class="page">결과보고서 작성</h2><p class="page-sub">수업 후 사진과 함께 제출해 주세요. 임시저장하면 나중에 이어 쓸 수 있어요.</p>';
-  if(!mine.length) return html + '<div class="card empty">배정된 수업이 없어요.</div>';
+  if(!mine.length) return html + '<div class="card empty">보고서를 쓸 수 있는 수업이 없어요.<br>결과보고서는 주강사가 작성해요. 보조 강사는 대표님이 권한을 주면 쓸 수 있어요.</div>';
   html += '<div class="card"><form onsubmit="return false">' +
     '<div class="field"><label>수업 선택</label><select id="rf-class" onchange="setView(\'reportForm\', this.value)">' +
       mine.map(c => {
@@ -968,11 +985,15 @@ function viewInstructors(){
     return '<div class="card"><div class="row-between">' +
       '<div><span class="class-title">' + esc(i.name) + '</span> ' +
         (i.role === "대표" ? '<span class="badge must">대표</span>' : '') +
+        (String(i.perm || "").toUpperCase() === "Y" ? ' <span class="badge done">보고서 권한</span>' : '') +
         '<div class="class-meta">담당 과정: ' + esc(i.courses || "-") + '<br>' +
         '연락처: ' + esc(i.phone || "-") + ' · PIN: ' + esc(i.pin) + '</div></div>' +
       '<div style="text-align:right"><div style="font-size:22px;font-weight:800">' + monthCount + '회</div>' +
         '<div class="muted">이번 달 수업<br>(전체 ' + totalCount + '회)</div></div>' +
-    '</div></div>';
+    '</div>' +
+    (i.role !== "대표" ? '<div class="btn-row"><button class="btn small ' + (String(i.perm || "").toUpperCase() === "Y" ? "ghost" : "sub") + '" onclick="togglePerm(\'' + esc(i.name) + '\')">' +
+      (String(i.perm || "").toUpperCase() === "Y" ? "보고서·사진 권한 회수" : "보고서·사진 권한 주기") + '</button></div>' : '') +
+    '</div>';
   }).join("");
   html += '<h3 class="sec">강사 추가</h3><div class="card">' +
     '<form onsubmit="return submitInstructor(event)">' +
