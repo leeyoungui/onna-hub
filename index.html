@@ -480,6 +480,19 @@ function missingReportClasses(list){
   });
 }
 
+
+function addDaysStr(base, days){
+  const d = new Date(base + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function reportDeadline(c){ return addDaysStr(String(c.date).slice(0,10), 1); }
+function alertHtml(items){
+  if(!items.length) return "";
+  return '<div class="warn-box" style="text-align:left;line-height:1.7">🔔 <b>알림</b><br>' +
+    items.map(t => "· " + t).join("<br>") + '</div>';
+}
+
 /* ---------- 대표 홈(대시보드) ---------- */
 function viewHomeAdmin(){
   const today = todayStr();
@@ -503,6 +516,16 @@ function viewHomeAdmin(){
     '<div class="stat' + (missing.length ? " warn" : " good") + '"><div class="num">' + missing.length + '</div><div class="lbl">보고서 미제출</div></div>' +
     '<div class="stat"><div class="num">' + state.data.instructors.filter(i => i.role !== "대표").length + '</div><div class="lbl">협력강사</div></div>' +
   '</div>';
+  const tomorrow = addDaysStr(today, 1);
+  const tomorrowClasses = state.data.classes.filter(c => String(c.date).slice(0,10) === tomorrow && c.status !== "취소");
+  const overdue = missing.filter(c => reportDeadline(c) < today);
+  const dueToday = missing.filter(c => reportDeadline(c) === today);
+  const adminAlerts = [];
+  if(tomorrowClasses.length) adminAlerts.push("내일 수업 " + tomorrowClasses.length + "개 (" + [...new Set(tomorrowClasses.map(c => c.school))].join(", ") + ")");
+  if(dueToday.length) adminAlerts.push("보고서 제출 기한이 오늘까지인 수업 " + dueToday.length + "개");
+  if(overdue.length) adminAlerts.push("보고서 기한이 지난 수업 " + overdue.length + "개: " + overdue.map(c => esc(c.instructor) + " " + esc(c.school) + " " + esc(c.gradeClass)).join(", "));
+  if(unassigned.length) adminAlerts.push("미배정 수업 " + unassigned.length + "개");
+  html += alertHtml(adminAlerts);
   if(unassigned.length){
     html += '<h3 class="sec">⚠️ 배정이 필요한 수업</h3>' + sortedClasses(unassigned).map(c => classCard(c)).join("");
   }
@@ -539,6 +562,18 @@ function viewHomeInstructor(){
 
   let html = '<h2 class="page">' + esc(state.user.name) + '님, 안녕하세요</h2>' +
     '<p class="page-sub">내 수업과 할 일을 확인하세요.</p>';
+  const tomorrow = addDaysStr(today, 1);
+  const todayClasses = mine.filter(c => String(c.date).slice(0,10) === today);
+  const tomorrowClasses = mine.filter(c => String(c.date).slice(0,10) === tomorrow);
+  const alerts = [];
+  todayClasses.forEach(c => alerts.push("오늘 수업: " + esc(c.school) + " " + esc(c.gradeClass) + " " + esc(c.startTime) + " 시작"));
+  tomorrowClasses.forEach(c => alerts.push("내일 수업: " + esc(c.school) + " " + esc(c.gradeClass) + " " + esc(c.startTime) + " 시작"));
+  missing.forEach(c => {
+    const dl = reportDeadline(c);
+    if(dl < today) alerts.push("보고서 기한이 지났어요: " + esc(c.school) + " " + esc(c.gradeClass) + " (기한 " + fmtDate(dl) + ")");
+    else if(dl === today) alerts.push("보고서 제출 기한이 오늘까지예요: " + esc(c.school) + " " + esc(c.gradeClass));
+  });
+  html += alertHtml(alerts);
   if(missing.length){
     html += '<div class="warn-box">📝 결과보고서 제출이 필요한 수업이 ' + missing.length + '개 있어요.</div>';
     html += missing.map(c =>
