@@ -285,6 +285,51 @@ function sortedClasses(list){
     (String(a.date)+String(a.startTime)).localeCompare(String(b.date)+String(b.startTime)));
 }
 
+/* ---------- 반별 온나 라이브 방 코드 ----------
+   수업 상세에서「온나 라이브 교실」을 누르면 그 반 방(?room=...)으로 바로 열리게 한다.
+   방 코드 규칙은 onna-live/index.html 의 ROOM_PRESETS 와 같다.
+     · 밀양여중  1학년 n반 → miryang-1-n, 2학년 n반 → miryang-2-n, 3학년 n반 → miryang-n
+     · 동진여중  1학년 n반 → dongjin-1-n (다른 학년은 dongjin-{학년}-n)
+     · 봉명중    → 기본 방 bongmyeong-1119
+   학교·학년 표기는 '밀양여자중학교'/'밀양여중', '1학년 1반'/'1-1반' 어느 쪽이어도 같은 코드가 나온다. */
+function parseGradeClass(s){
+  const t = String(s || "").replace(/\s+/g, "");
+  const m = t.match(/(\d+)\s*학년\s*(\d+)\s*반/) || t.match(/(\d+)\s*[-–~]\s*(\d+)/);
+  if(!m) return null;
+  return {grade: +m[1], classNo: +m[2]};
+}
+function roomForClass(c){
+  if(!c) return "";
+  const explicit = String(c.room || "").trim().toLowerCase();
+  if(explicit) return explicit;
+  const school = String(c.school || "").replace(/\s+/g, "");
+  const gc = parseGradeClass(c.gradeClass);
+  const grade = gc ? gc.grade : 0;
+  const no = gc ? gc.classNo : 0;
+  const validNo = no >= 1 && no <= 20;
+  if(/봉명/.test(school)) return "bongmyeong-1119";
+  if(/밀양/.test(school) && validNo && grade >= 1 && grade <= 3){
+    return grade === 3 ? ("miryang-" + no) : ("miryang-" + grade + "-" + no);
+  }
+  if(/동진/.test(school) && validNo && grade >= 1) return "dongjin-" + grade + "-" + no;
+  // 학년·반 표기가 비어 있어도 수업 id 가 방 코드인 경우(동진여중 등) 그대로 쓴다
+  const id = String(c.id || "").trim().toLowerCase();
+  if(/^(miryang-\d+(-\d+)?|dongjin-\d+-\d+|bongmyeong-\d+)$/.test(id)) return id;
+  return "";
+}
+function isOnnaLiveLink(link){ return /\/onna-live\/?($|[?#])/i.test(String(link || "")); }
+function onnaLiveRoomLink(link, code){
+  const l = String(link || "");
+  if(!code || !isOnnaLiveLink(l)) return l;
+  try{
+    const u = new URL(l, location.href);
+    u.searchParams.set("room", code);
+    return u.toString();
+  }catch(e){
+    return l.split("#")[0].split("?")[0] + "?room=" + encodeURIComponent(code);
+  }
+}
+
 /* ---------- API ---------- */
 async function api(action, payload){
   const res = await fetch(CONFIG.API_URL, {
@@ -751,8 +796,12 @@ function viewClassDetail(){
       '</div></div>';
   }
   if(canDownload){
+    const roomCode = roomForClass(c);
     html += '<h3 class="sec">수업 자료 바로 열기</h3>';
-    html += mats.length ? mats.map(materialCard).join("") : '<div class="card empty">등록된 자료가 없어요.</div>';
+    if(roomCode){
+      html += '<p class="page-sub" style="margin:-6px 0 10px">이 반 전용 방 코드 <b>' + esc(roomCode) + '</b> — 「온나 라이브 교실」을 누르면 이 반 방으로 바로 열려요.</p>';
+    }
+    html += mats.length ? mats.map(m => materialCard(m, {ctxClass: c})).join("") : '<div class="card empty">등록된 자료가 없어요.</div>';
   }else{
     html += '<div class="card" style="margin-top:12px"><div class="class-meta">보조 강사는 수업 흐름 확인만 가능해요. 슬라이드·자료 열기와 보고서 작성은 주강사가 담당해요.</div></div>';
   }
@@ -770,7 +819,9 @@ function viewClassDetail(){
 }
 
 /* ---------- 자료실 ---------- */
-function materialCard(m){
+function materialCard(m, opts){
+  opts = opts || {};
+  const ctx = opts.ctxClass || null;   // 수업 상세에서 부를 때 그 수업 — 반별 방 코드를 붙인다
   const isApp = /라이브|웹앱|메이크코드|캔바/.test(m.title);
   const assignedCourse = isAdmin() || state.data.classes.some(c =>
     c.course === m.course && canReportClass(c));
@@ -780,10 +831,21 @@ function materialCard(m){
       '<span><span class="mat-title">' + esc(m.title) + '</span>' +
       '<br><span class="mat-desc">이 과정 수업을 배정받은 강사만 열 수 있어요</span></span></span></div>';
   }
-  return '<div class="card"><a class="mat-link" href="' + esc(m.link) + '" target="_blank" rel="noopener">' +
+  // 온나 라이브 교실: 수업 상세에서는 그 반 방(?room=)으로, 자료실에서는 기본 주소 그대로
+  const live = isOnnaLiveLink(m.link);
+  const roomCode = ctx ? roomForClass(ctx) : "";
+  const useRoom = !!(live && roomCode);
+  const href = useRoom ? onnaLiveRoomLink(m.link, roomCode) : m.link;
+  let desc = m.desc || "";
+  if(live){
+    if(useRoom) desc = "이 반 전용 방으로 바로 열립니다 · ?room=" + roomCode;
+    else if(ctx) desc = "이 수업의 반별 방 코드가 아직 없어 기본 방으로 열립니다. 반별 방 링크는 그 반 슬라이드 QR을 확인해 주세요.";
+    else desc = (desc ? desc + " · " : "") + "반별 방은 수업 상세에서 그 반 방으로 열려요";
+  }
+  return '<div class="card"><a class="mat-link" href="' + esc(href) + '" target="_blank" rel="noopener">' +
     '<span class="mat-ico' + (m.course === COURSES[1] ? " blue" : "") + '">' + (isApp ? "🖥️" : "📊") + '</span>' +
     '<span><span class="mat-title">' + esc(m.title) + '</span>' +
-    (m.desc ? '<br><span class="mat-desc">' + esc(m.desc) + '</span>' : '') +
+    (desc ? '<br><span class="mat-desc">' + esc(desc) + '</span>' : '') +
     '</span></a></div>';
 }
 function viewMaterials(){
